@@ -59,7 +59,7 @@ function TaskList({
   onStartEditContent: (id: number) => void;
   onSaveEdit: (
     id: number,
-    newContent: string,
+    content: string,
     isDone: boolean,
     dueTime: Date | null,
   ) => void;
@@ -234,7 +234,7 @@ type TodoAction =
   | {
       type: "edit";
       editId: number;
-      newContent: string;
+      content: string;
       isDone: boolean;
       dueTime: Date | null;
     };
@@ -252,7 +252,7 @@ function todosReducer(currentTodos: Todo[], action: TodoAction) {
         todo.id === action.editId
           ? {
               ...todo,
-              content: action.newContent,
+              content: action.content,
               isDone: action.isDone,
               dueTime: action.dueTime,
             }
@@ -329,7 +329,7 @@ export default function TodoList() {
 
   const handleSaveEdit = (
     id: number,
-    newContent: string,
+    content: string,
     isDone: boolean,
     dueTime: Date | null,
   ) => {
@@ -337,11 +337,11 @@ export default function TodoList() {
       updateOptimisticTodos({
         type: "edit",
         editId: id,
-        newContent,
+        content: content,
         isDone,
         dueTime,
       });
-      const result = await editTodo(todos, id, newContent, isDone, dueTime);
+      const result = await editTodo(todos, id, content, isDone, dueTime);
       setTodos(result.todos);
       setEditingId(null);
       setEditingDueTimeId(null);
