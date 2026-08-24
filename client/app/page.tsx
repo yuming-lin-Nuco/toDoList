@@ -397,7 +397,7 @@ export default function TodoList() {
             </div>
             <button
               onClick={handleDeleteCompletedTodos}
-              className="border border-gray-300 px-1.5 py-1 rounded-sm active:scale-95 shrink-0 cursor-pointer mr-1 ml-auto"
+              className="border border-gray-300 px-1.5 py-1 rounded-sm active:scale-95 shrink-0 cursor-pointer mr-2 ml-auto"
             >
               一括削除
             </button>
