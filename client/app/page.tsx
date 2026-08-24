@@ -137,7 +137,7 @@ function TaskList({
               className="form-checkbox h-5 w-5 text-blue-500 cursor-pointer"
             />
             <div className="break-all flex-1">
-              {editingId === todo.id ? (
+              { if (editingId === todo.id) = {
                   <input
                     defaultValue={todo.content}
                     autoFocus
@@ -148,8 +148,9 @@ function TaskList({
                         handleSaveContent(event);
                       }
                     }}
-                  />
-                  {/* <input
+                  />}
+                if (editingDueTimeId === todo.id) = 
+                  {<input
                     defaultValue={formatDateForInput(todo.dueTime)}
                     type="datetime-local"
                     className="border border-gray-300 px-2 py-1 rounded-sm"
@@ -159,18 +160,18 @@ function TaskList({
                         handleSaveDueTime(event);
                       }
                     }}
-                  ></input> */}a
-              ) : (
+                  ></input>}
                 <div>
-                  <p
-                    onClick={() => {
-                      onStartEdit(todo.id);
-                    }}
-                    className="cursor-pointer"
-                  >
-                    {todo.content}
-                  </p>
-                  {todo.dueTime && (
+                  if (editingId !== todo.id) = {
+                    <p
+                      onClick={() => {
+                        onStartEdit(todo.id);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      {todo.content}
+                    </p>}
+                  if (editingDueTimeId !== todo.id, todo.dueTime) = {
                     <span
                       onClick={() => {
                         onStartEditDueTime(todo.id);
@@ -182,9 +183,8 @@ function TaskList({
                         dateOptions,
                       )}
                     </span>
-                  )}
+                  }
                 </div>
-              )}
             </div>
             <div>
               <button
