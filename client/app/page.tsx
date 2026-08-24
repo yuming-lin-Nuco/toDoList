@@ -2,6 +2,7 @@
 
 import { useEffect, useOptimistic, useState, startTransition } from "react";
 import { addTodo, deleteTodo, editTodo } from "./actions";
+import { Clock, ClockPlus } from "lucide-react";
 
 function Title() {
   return <h1 className="text-4xl font-bold mt-4 p-4 ">Todo List</h1>;
@@ -62,7 +63,7 @@ function TaskList({
     isDone: boolean,
     dueTime: Date | null,
   ) => void;
-  onStartEditDueTime:(id: number)=> void;
+  onStartEditDueTime: (id: number) => void;
 }) {
   const dateOptions: Intl.DateTimeFormatOptions = {
     year: "numeric",
@@ -127,72 +128,84 @@ function TaskList({
 
         return (
           <li
-            className="flex items-center gap-1.5 border border-gray-300 p-3 rounded-lg mb-1 bg-gray-100 w-100"
+            className="flex items-center gap-2 border border-gray-300 p-3 rounded-lg mb-1 bg-gray-100 w-100"
             key={todo.id}
           >
-            <input
-              type="checkbox"
-              checked={todo.isDone}
-              onChange={handleToggleIsDone}
-              className="form-checkbox h-5 w-5 text-blue-500 cursor-pointer"
-            />
-            <div className="break-all flex-1">
-              { if (editingId === todo.id) = {
+            <div className="flex-1">
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={todo.isDone}
+                  onChange={handleToggleIsDone}
+                  className="form-checkbox h-5 w-5 text-blue-500 cursor-pointer shrink-0"
+                />
+                {editingId === todo.id && (
                   <input
-                    defaultValue={todo.content}
                     autoFocus
-                    className="border border-gray-300 px-2 py-1 rounded-sm"
+                    defaultValue={todo.content}
+                    className="border border-gray-300 px-2 py-1 rounded-sm flex-1"
                     onBlur={handleSaveContent}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         handleSaveContent(event);
                       }
                     }}
-                  />}
-                if (editingDueTimeId === todo.id) = 
-                  {<input
-                    defaultValue={formatDateForInput(todo.dueTime)}
-                    type="datetime-local"
-                    className="border border-gray-300 px-2 py-1 rounded-sm"
-                    onBlur={handleSaveDueTime}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        handleSaveDueTime(event);
-                      }
+                  />
+                )}
+                {editingId !== todo.id && (
+                  <p
+                    onClick={() => {
+                      onStartEdit(todo.id);
                     }}
-                  ></input>}
-                <div>
-                  if (editingId !== todo.id) = {
-                    <p
-                      onClick={() => {
-                        onStartEdit(todo.id);
-                      }}
-                      className="cursor-pointer"
-                    >
-                      {todo.content}
-                    </p>}
-                  if (editingDueTimeId !== todo.id, todo.dueTime) = {
-                    <span
-                      onClick={() => {
-                        onStartEditDueTime(todo.id);
-                      }}
-                      className="cursor-pointer text-sm text-gray-500 "
-                    >
-                      {new Date(todo.dueTime).toLocaleString(
-                        undefined,
-                        dateOptions,
-                      )}
-                    </span>
-                  }
-                </div>
-            </div>
-            <div>
-              <button
-                onClick={() => onDelete(todo.id, todo.content)}
-                className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95"
-              >
-                削除
-              </button>
+                    className="cursor-pointer break-all flex-1 font-size-5"
+                  >
+                    {todo.content}
+                  </p>
+                )}
+                <button
+                  onClick={() => onDelete(todo.id, todo.content)}
+                  className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95 shrink-0"
+                >
+                  削除
+                </button>
+              </div>
+              {editingDueTimeId === todo.id && (
+                <input
+                  autoFocus
+                  defaultValue={formatDateForInput(todo.dueTime)}
+                  type="datetime-local"
+                  className="border border-gray-300 px-2 py-1 rounded-sm"
+                  onBlur={handleSaveDueTime}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      handleSaveDueTime(event);
+                    }
+                  }}
+                ></input>
+              )}
+              {editingDueTimeId !== todo.id && todo.dueTime && (
+                <time
+                  onClick={() => {
+                    onStartEditDueTime(todo.id);
+                  }}
+                  className="cursor-pointer text-sm text-gray-500 inline-flex items-center gap-1"
+                >
+                  <Clock size={15} className="" />
+                  {new Date(todo.dueTime).toLocaleString(
+                    undefined,
+                    dateOptions,
+                  )}
+                </time>
+              )}
+              {editingDueTimeId !== todo.id && !todo.dueTime && (
+                <ClockPlus
+                  onClick={() => {
+                    onStartEditDueTime(todo.id);
+                  }}
+                  size={15}
+                  className="cursor-pointer text-gray-400"
+                />
+              )}
             </div>
           </li>
         );
