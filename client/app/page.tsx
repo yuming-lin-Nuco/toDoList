@@ -230,7 +230,7 @@ function TaskList({
 type TodoAction =
   | { type: "add"; todo: Todo }
   | { type: "delete"; id: number }
-  | { type: "deleteCompletedTodos" }
+  | { type: "deleteCompleted" }
   | {
       type: "edit";
       editId: number;
@@ -245,8 +245,8 @@ function todosReducer(currentTodos: Todo[], action: TodoAction) {
       return [...currentTodos, action.todo];
     case "delete":
       return currentTodos.filter((todo) => todo.id !== action.id);
-    case "deleteCompletedTodos":
-      return currentTodos.filter((todo) => todo.isDone !== true);
+    case "deleteCompleted":
+      return currentTodos.filter((todo) => !todo.isDone);
     case "edit":
       return currentTodos.map((todo) =>
         todo.id === action.editId
@@ -316,11 +316,11 @@ export default function TodoList() {
   };
 
   const handleDeleteCompletedTodos = () => {
-    const isConfirmed = confirm("完成したタスクを全部削除しますか？");
+    const isConfirmed = confirm("完了済みのタスクを全部削除しますか？");
 
     if (isConfirmed) {
       startTransition(async () => {
-        updateOptimisticTodos({ type: "deleteCompletedTodos" });
+        updateOptimisticTodos({ type: "deleteCompleted" });
         const result = await deleteCompletedTodos(todos);
         setTodos(result.todos);
       });
@@ -388,7 +388,7 @@ export default function TodoList() {
                 className="px-1 py-1 rounded-sm active:scale-95 cursor-pointer flex items-center justify-center"
                 aria-expanded={isCompletedExpanded} // a11y（Accessibility）: 展開状態を通知
               >
-                <span>完成したタスク({completedTodos.length})</span>
+                <span>完了済み({completedTodos.length})</span>
                 <ChevronDown
                   className={`${isCompletedExpanded ? "rotate-180" : ""}`}
                   size={16}

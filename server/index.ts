@@ -149,14 +149,14 @@ app.post("/api/todos", async (req, res) => {
   res.status(201).json(currentTodoList);
 });
 
-// DELETE API：データベースから、全ての完成したタスクを削除する
+// DELETE API：データベースから、全ての完了済みタスクを削除する
 app.delete("/api/todos", async (req, res) => {
   if (req.query.isDone === "true") {
     await delCompletedTodosFromDB();
     const currentTodoList = await getTodoListFromDB();
-    res.status(200).json(currentTodoList);
+    return res.status(200).json(currentTodoList);
   }
-  return res.status(400).json({ error: "Invalid query" });
+  res.status(400).json({ error: "Invalid query" });
 });
 
 // DELETE API：データベースからタスクリストを取得する
