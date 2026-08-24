@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useState, startTransition } from "react";
 import { addTodo, deleteTodo, editTodo } from "./actions";
-import { Clock, ClockPlus } from "lucide-react";
+import { Clock, ClockPlus, ChevronDown } from "lucide-react";
 
 function Title() {
   return <h1 className="text-4xl font-bold mt-4 p-4 ">Todo List</h1>;
@@ -16,7 +16,7 @@ function TodoInput({
   return (
     <form className="flex items-center gap-2" action={formAction}>
       <input
-        className="border border-gray-300 px-10 py-1.5 text-lg rounded-sm field-sizing:content max-w-125"
+        className="border border-gray-300 px-10 py-1.5 text-lg rounded-sm field-sizing:content max-w-125 cursor-pointer"
         type="text"
         placeholder="タスクを入力する"
         name="task"
@@ -24,10 +24,10 @@ function TodoInput({
       <input
         type="datetime-local"
         name="dueTime"
-        className="border border-gray-300 px-4 py-2 rounded-sm text-gray-600"
+        className="border border-gray-300 px-4 py-2 rounded-sm text-lg cursor-pointer"
       />
       <button
-        className="border border-gray-300 px-3 py-1 rounded-sm active:scale-95 text-lg"
+        className="border border-gray-300 px-3 py-1 rounded-sm active:scale-95 text-lg cursor-pointer"
         type="submit"
       >
         送信
@@ -89,7 +89,7 @@ function TaskList({
   };
 
   return (
-    <ul className="mt-4">
+    <ul className="">
       {todos.map((todo) => {
         const handleSaveContent = (
           event:
@@ -216,7 +216,7 @@ function TaskList({
             {/* 削除ボタン の block */}
             <button
               onClick={() => onDelete(todo.id, todo.content)}
-              className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95 shrink-0"
+              className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95 shrink-0 cursor-pointer"
             >
               削除
             </button>
@@ -267,6 +267,10 @@ export default function TodoList() {
     todos,
     todosReducer,
   );
+  const activeTodos = optimisticTodos.filter((todo) => !todo.isDone);
+  const completedTodos = optimisticTodos.filter((todo) => todo.isDone);
+
+  const [isCompletedExpanded, setIsCompletedExpanded] = useState(false);
 
   const handleAdd = async (formData: FormData) => {
     const taskContent = formData.get("task")?.toString() ?? "";
@@ -350,16 +354,47 @@ export default function TodoList() {
   return (
     <main className="min-h-screen flex flex-col items-center p-4">
       <Title />
-      <TodoInput formAction={handleAdd} />
-      <TaskList
-        todos={optimisticTodos}
-        onDelete={handleDelete}
-        editingId={editingId}
-        editingDueTimeId={editingDueTimeId}
-        onStartEditContent={setEditingId}
-        onStartEditDueTime={setEditingDueTimeId}
-        onSaveEdit={handleSaveEdit}
-      />
+      <div className="flex flex-col items-center gap-4">
+        <TodoInput formAction={handleAdd} />
+        <TaskList
+          todos={activeTodos}
+          onDelete={handleDelete}
+          editingId={editingId}
+          editingDueTimeId={editingDueTimeId}
+          onStartEditContent={setEditingId}
+          onStartEditDueTime={setEditingDueTimeId}
+          onSaveEdit={handleSaveEdit}
+        />
+        <div className="bg-gray-200 border border-gray-300 w-120 py-1 rounded-sm flex flex-col gap-0 relative">
+          <div className="absolute left-1/2 -translate-x-1/2">
+            <button
+              onClick={() => setIsCompletedExpanded(!isCompletedExpanded)}
+              className="px-1 py-1 rounded-sm active:scale-95 cursor-pointer flex items-center justify-center"
+              aria-expanded={isCompletedExpanded} // a11y（Accessibility）: 展開状態を通知
+            >
+              <span>完成したタスク({completedTodos.length})</span>
+              <ChevronDown
+                className={`${isCompletedExpanded ? "rotate-180" : ""}`}
+                size={16}
+              />
+            </button>
+          </div>
+          <button className="border border-gray-300 px-1.5 py-1 rounded-sm active:scale-95 shrink-0 cursor-pointer mr-1 ml-auto">
+            一括削除
+          </button>
+        </div>
+        {isCompletedExpanded && (
+          <TaskList
+            todos={completedTodos}
+            onDelete={handleDelete}
+            editingId={editingId}
+            editingDueTimeId={editingDueTimeId}
+            onStartEditContent={setEditingId}
+            onStartEditDueTime={setEditingDueTimeId}
+            onSaveEdit={handleSaveEdit}
+          />
+        )}
+      </div>
     </main>
   );
 }
