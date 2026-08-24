@@ -78,6 +78,24 @@ async function delTodoFromDB(todoID: number) {
   }
 }
 
+async function delCompletedTodosFromDB() {
+  try {
+    await prisma.todo.deleteMany({
+      where: {
+        isDone: true,
+      },
+    });
+  } catch (error: unknown) {
+    console.error("エラー：データベースのデータ削除はできませんでした", error);
+    if (error instanceof Error) {
+      throw new Error(
+        "データベースのデータ削除にエラーが発生しました" + error.message,
+        { cause: error },
+      );
+    }
+  }
+}
+
 async function updateTodoInDB(
   todoID: number,
   newTaskContent: string,
@@ -129,6 +147,16 @@ app.post("/api/todos", async (req, res) => {
   await addTodoToDB(taskContent, dueTime);
   const currentTodoList = await getTodoListFromDB();
   res.status(201).json(currentTodoList);
+});
+
+// DELETE API：データベースから、全ての完成したタスクを削除する
+app.delete("/api/todos", async (req, res) => {
+  if (req.query.isDone === "true") {
+    await delCompletedTodosFromDB();
+    const currentTodoList = await getTodoListFromDB();
+    res.status(200).json(currentTodoList);
+  }
+  return res.status(400).json({ error: "Invalid query" });
 });
 
 // DELETE API：データベースからタスクリストを取得する

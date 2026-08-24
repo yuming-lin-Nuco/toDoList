@@ -81,6 +81,35 @@ export async function deleteTodo(
   }
 }
 
+export async function deleteCompletedTodos(
+  prevTodos: Todo[],
+): Promise<TodoState> {
+  try {
+    const response = await fetch(
+      "http://localhost:3001/api/todos?isDone=true",
+      {
+        method: "DELETE",
+      },
+    );
+    if (!response.ok) {
+      return {
+        todos: prevTodos,
+        error: "Failed to delete todo on the server.",
+      };
+    }
+    const updatedTaskList: Todo[] = await response.json();
+    return {
+      todos: updatedTaskList,
+      error: null,
+    };
+  } catch {
+    return {
+      todos: prevTodos,
+      error: "An error occurred while communicating with the server.",
+    };
+  }
+}
+
 export async function editTodo(
   prevTodos: Todo[],
   todoId: number,

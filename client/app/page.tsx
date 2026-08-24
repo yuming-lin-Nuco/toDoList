@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useOptimistic, useState, startTransition } from "react";
-import { addTodo, deleteTodo, editTodo } from "./actions";
+import { addTodo, deleteCompletedTodos, deleteTodo, editTodo } from "./actions";
 import { Clock, ClockPlus, ChevronDown } from "lucide-react";
 
 function Title() {
@@ -230,6 +230,7 @@ function TaskList({
 type TodoAction =
   | { type: "add"; todo: Todo }
   | { type: "delete"; id: number }
+  | { type: "deleteCompletedTodos" }
   | {
       type: "edit";
       editId: number;
@@ -244,6 +245,8 @@ function todosReducer(currentTodos: Todo[], action: TodoAction) {
       return [...currentTodos, action.todo];
     case "delete":
       return currentTodos.filter((todo) => todo.id !== action.id);
+    case "deleteCompletedTodos":
+      return currentTodos.filter((todo) => todo.isDone !== true);
     case "edit":
       return currentTodos.map((todo) =>
         todo.id === action.editId
@@ -270,7 +273,7 @@ export default function TodoList() {
   const activeTodos = optimisticTodos.filter((todo) => !todo.isDone);
   const completedTodos = optimisticTodos.filter((todo) => todo.isDone);
 
-  const [isCompletedExpanded, setIsCompletedExpanded] = useState(false);
+  const [isCompletedExpanded, setIsCompletedExpanded] = useState(true);
 
   const handleAdd = async (formData: FormData) => {
     const taskContent = formData.get("task")?.toString() ?? "";
@@ -307,6 +310,18 @@ export default function TodoList() {
       startTransition(async () => {
         updateOptimisticTodos({ type: "delete", id });
         const result = await deleteTodo(todos, id);
+        setTodos(result.todos);
+      });
+    }
+  };
+
+  const handleDeleteCompletedTodos = () => {
+    const isConfirmed = confirm("完成したタスクを全部削除しますか？");
+
+    if (isConfirmed) {
+      startTransition(async () => {
+        updateOptimisticTodos({ type: "deleteCompletedTodos" });
+        const result = await deleteCompletedTodos(todos);
         setTodos(result.todos);
       });
     }
@@ -365,35 +380,40 @@ export default function TodoList() {
           onStartEditDueTime={setEditingDueTimeId}
           onSaveEdit={handleSaveEdit}
         />
-        <div className="bg-gray-200 border border-gray-300 w-120 py-1 rounded-sm flex flex-col gap-0 relative">
-          <div className="absolute left-1/2 -translate-x-1/2">
+        <div>
+          <div className="bg-gray-200 border border-gray-300 w-120 py-1 rounded-sm flex flex-col gap-0 relative">
+            <div className="absolute left-1/2 -translate-x-1/2">
+              <button
+                onClick={() => setIsCompletedExpanded(!isCompletedExpanded)}
+                className="px-1 py-1 rounded-sm active:scale-95 cursor-pointer flex items-center justify-center"
+                aria-expanded={isCompletedExpanded} // a11y（Accessibility）: 展開状態を通知
+              >
+                <span>完成したタスク({completedTodos.length})</span>
+                <ChevronDown
+                  className={`${isCompletedExpanded ? "rotate-180" : ""}`}
+                  size={16}
+                />
+              </button>
+            </div>
             <button
-              onClick={() => setIsCompletedExpanded(!isCompletedExpanded)}
-              className="px-1 py-1 rounded-sm active:scale-95 cursor-pointer flex items-center justify-center"
-              aria-expanded={isCompletedExpanded} // a11y（Accessibility）: 展開状態を通知
+              onClick={handleDeleteCompletedTodos}
+              className="border border-gray-300 px-1.5 py-1 rounded-sm active:scale-95 shrink-0 cursor-pointer mr-1 ml-auto"
             >
-              <span>完成したタスク({completedTodos.length})</span>
-              <ChevronDown
-                className={`${isCompletedExpanded ? "rotate-180" : ""}`}
-                size={16}
-              />
+              一括削除
             </button>
           </div>
-          <button className="border border-gray-300 px-1.5 py-1 rounded-sm active:scale-95 shrink-0 cursor-pointer mr-1 ml-auto">
-            一括削除
-          </button>
+          {isCompletedExpanded && (
+            <TaskList
+              todos={completedTodos}
+              onDelete={handleDelete}
+              editingId={editingId}
+              editingDueTimeId={editingDueTimeId}
+              onStartEditContent={setEditingId}
+              onStartEditDueTime={setEditingDueTimeId}
+              onSaveEdit={handleSaveEdit}
+            />
+          )}
         </div>
-        {isCompletedExpanded && (
-          <TaskList
-            todos={completedTodos}
-            onDelete={handleDelete}
-            editingId={editingId}
-            editingDueTimeId={editingDueTimeId}
-            onStartEditContent={setEditingId}
-            onStartEditDueTime={setEditingDueTimeId}
-            onSaveEdit={handleSaveEdit}
-          />
-        )}
       </div>
     </main>
   );
