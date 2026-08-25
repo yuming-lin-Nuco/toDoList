@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { addTodo } from "./actions";
 
+// ⚠️ この型は server/todo.schema.ts の todoSchema と同期させること
+// server 側で todoSchema を変更したら、ここも手動で合わせて更新する
 interface Todo {
   id: number;
   content: string;

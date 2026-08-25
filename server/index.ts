@@ -4,6 +4,7 @@ import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import "dotenv/config";
 import { createTodoSchema, updateTodoSchema } from "./todo.schema.js";
+import type { Todo } from "./todo.schema.js";
 
 const app = express();
 app.use(express.json(), cors());
@@ -17,7 +18,7 @@ const adapter = new PrismaBetterSqlite3({
 });
 const prisma = new PrismaClient({ adapter });
 
-async function getTodoListFromDB() {
+async function getTodoListFromDB(): Promise<Todo[]> {
   try {
     const todoListDataInDB = await prisma.todo.findMany();
     const todos = todoListDataInDB.map((todo) => ({
