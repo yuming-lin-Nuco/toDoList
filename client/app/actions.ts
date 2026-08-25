@@ -11,6 +11,17 @@ interface TodoState {
   error: string | null;
 }
 
+async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}${path}`,
+    options,
+  );
+  if (!response.ok) {
+    throw new Error("Server responded with an error");
+  }
+  return response.json();
+}
+
 export async function addTodo(
   prevTodos: Todo[],
   data: FormData,
@@ -27,7 +38,7 @@ export async function addTodo(
   }
 
   try {
-    const response = await fetch("http://localhost:3001/api/todos", {
+    const updatedTaskList: Todo[] = await fetchApi<Todo[]>("/todos", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -35,10 +46,6 @@ export async function addTodo(
       body: JSON.stringify({ taskContent: newTask, dueTime: taskDueTime }),
     });
 
-    if (!response.ok) {
-      throw new Error("Server responded with an error");
-    }
-    const updatedTaskList: Todo[] = await response.json();
     return {
       todos: updatedTaskList,
       error: null,
@@ -56,13 +63,9 @@ export async function deleteTodo(
   todoId: number,
 ): Promise<TodoState> {
   try {
-    const response = await fetch(`http://localhost:3001/api/todos/${todoId}`, {
+    const updatedTaskList: Todo[] = await fetchApi<Todo[]>(`/todos/${todoId}`, {
       method: "DELETE",
     });
-    if (!response.ok) {
-      throw new Error("Server responded with an error");
-    }
-    const updatedTaskList: Todo[] = await response.json();
     return {
       todos: updatedTaskList,
       error: null,
@@ -79,16 +82,12 @@ export async function deleteCompletedTodos(
   prevTodos: Todo[],
 ): Promise<TodoState> {
   try {
-    const response = await fetch(
-      "http://localhost:3001/api/todos?isDone=true",
+    const updatedTaskList: Todo[] = await fetchApi<Todo[]>(
+      "/todos?isDone=true",
       {
         method: "DELETE",
       },
     );
-    if (!response.ok) {
-      throw new Error("Server responded with an error");
-    }
-    const updatedTaskList: Todo[] = await response.json();
     return {
       todos: updatedTaskList,
       error: null,
@@ -109,7 +108,7 @@ export async function editTodo(
   dueTime: Date | null,
 ): Promise<TodoState> {
   try {
-    const response = await fetch(`http://localhost:3001/api/todos/${todoId}`, {
+    const updatedTaskList: Todo[] = await fetchApi<Todo[]>(`/todos/${todoId}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -120,10 +119,6 @@ export async function editTodo(
         dueTime: dueTime,
       }),
     });
-    if (!response.ok) {
-      throw new Error("Server responded with an error");
-    }
-    const updatedTaskList: Todo[] = await response.json();
     return {
       todos: updatedTaskList,
       error: null,
