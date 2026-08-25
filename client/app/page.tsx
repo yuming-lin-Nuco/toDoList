@@ -4,6 +4,30 @@ import { useEffect, useOptimistic, useState, startTransition } from "react";
 import { addTodo, deleteCompletedTodos, deleteTodo, editTodo } from "./actions";
 import { Clock, ClockPlus, ChevronDown } from "lucide-react";
 
+// Date の Input の defaultValue は「年-月-日T時:分」というフォーマットが必要です
+const formatDateForInput = (date: Date | null): string => {
+  if (date === null) return "";
+  const d = new Date(date);
+
+  const year = String(d.getFullYear());
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  const hours = String(d.getHours()).padStart(2, "0");
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+// dueTime の表示
+const dateOptions: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  weekday: "narrow",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+};
+
 function Title() {
   return <h1 className="text-4xl font-bold mt-4 p-4 ">Todo List</h1>;
 }
@@ -43,6 +67,142 @@ interface Todo {
   dueTime: Date | null;
 }
 
+function TaskItem({
+  todo,
+  onDelete,
+  editingId,
+  editingDueTimeId,
+  onStartEditContent: onStartEdit,
+  onSaveEdit,
+  onStartEditDueTime,
+}: {
+  todo: Todo;
+  onDelete: (id: number, content: string) => void;
+  editingId: number | null;
+  editingDueTimeId: number | null;
+  onStartEditContent: (id: number) => void;
+  onSaveEdit: (
+    id: number,
+    content: string,
+    isDone: boolean,
+    dueTime: Date | null,
+  ) => void;
+  onStartEditDueTime: (id: number) => void;
+}) {
+  const handleSaveContent = (
+    event:
+      | React.FocusEvent<HTMLInputElement>
+      | React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    onSaveEdit(todo.id, event.currentTarget.value, todo.isDone, todo.dueTime);
+  };
+  const handleToggleIsDone = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onSaveEdit(
+      todo.id,
+      todo.content,
+      event.currentTarget.checked,
+      todo.dueTime,
+    );
+  };
+  const handleSaveDueTime = (
+    event:
+      | React.FocusEvent<HTMLInputElement>
+      | React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    onSaveEdit(
+      todo.id,
+      todo.content,
+      todo.isDone,
+      new Date(event.currentTarget.value),
+    );
+  };
+
+  return (
+    <li className="flex items-start gap-4 border border-gray-300 p-3 rounded-lg mb-1 bg-gray-100 w-120">
+      <div className="flex-1 flex-col flex gap-1">
+        <div className="flex items-start gap-2">
+          {/* checkbox の block */}
+          <input
+            type="checkbox"
+            checked={todo.isDone}
+            onChange={handleToggleIsDone}
+            className="form-checkbox h-5 w-5 text-blue-500 cursor-pointer shrink-0 mt-1"
+          />
+          {/* todo.content の block */}
+          {editingId === todo.id && (
+            <input
+              autoFocus
+              defaultValue={todo.content}
+              className="border border-gray-300 px-2 py-1 rounded-sm flex-1"
+              onBlur={handleSaveContent}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  handleSaveContent(event);
+                }
+              }}
+            />
+          )}
+          {editingId !== todo.id && (
+            <p
+              onClick={() => {
+                onStartEdit(todo.id);
+              }}
+              className="cursor-pointer break-all flex-1 text-lg"
+            >
+              {todo.content}
+            </p>
+          )}
+        </div>
+        <div className="pl-6.5 flex-1">
+          {editingDueTimeId === todo.id && (
+            <input
+              autoFocus
+              defaultValue={formatDateForInput(todo.dueTime)}
+              type="datetime-local"
+              className="border border-gray-300 px-2 py-1 rounded-sm"
+              onBlur={handleSaveDueTime}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  handleSaveDueTime(event);
+                }
+              }}
+            ></input>
+          )}
+          {editingDueTimeId !== todo.id && todo.dueTime && (
+            <time
+              onClick={() => {
+                onStartEditDueTime(todo.id);
+              }}
+              className="cursor-pointer text text-gray-500 inline-flex items-center gap-1"
+            >
+              <div className="flex items-center gap-1">
+                <Clock size={16} />
+                {new Date(todo.dueTime).toLocaleString(undefined, dateOptions)}
+              </div>
+            </time>
+          )}
+          {editingDueTimeId !== todo.id && !todo.dueTime && (
+            <ClockPlus
+              onClick={() => {
+                onStartEditDueTime(todo.id);
+              }}
+              size={16}
+              className="cursor-pointer text-gray-400"
+            />
+          )}
+        </div>
+      </div>
+      {/* 削除ボタン の block */}
+      <button
+        onClick={() => onDelete(todo.id, todo.content)}
+        className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95 shrink-0 cursor-pointer"
+      >
+        削除
+      </button>
+    </li>
+  );
+}
+
 function TaskList({
   todos,
   onDelete,
@@ -65,164 +225,20 @@ function TaskList({
   ) => void;
   onStartEditDueTime: (id: number) => void;
 }) {
-  const dateOptions: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    weekday: "narrow",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  };
-  // Date の Input の defaultValue は「年-月-日T時:分」というフォーマットが必要です
-  const formatDateForInput = (date: Date | null): string => {
-    if (date === null) return "";
-    const d = new Date(date);
-
-    const year = String(d.getFullYear());
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hours = String(d.getHours()).padStart(2, "0");
-    const minutes = String(d.getMinutes()).padStart(2, "0");
-
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  };
-
   return (
-    <ul className="">
-      {todos.map((todo) => {
-        const handleSaveContent = (
-          event:
-            | React.FocusEvent<HTMLInputElement>
-            | React.KeyboardEvent<HTMLInputElement>,
-        ) => {
-          onSaveEdit(
-            todo.id,
-            event.currentTarget.value,
-            todo.isDone,
-            todo.dueTime,
-          );
-        };
-        const handleToggleIsDone = (
-          event: React.ChangeEvent<HTMLInputElement>,
-        ) => {
-          onSaveEdit(
-            todo.id,
-            todo.content,
-            event.currentTarget.checked,
-            todo.dueTime,
-          );
-        };
-        const handleSaveDueTime = (
-          event:
-            | React.FocusEvent<HTMLInputElement>
-            | React.KeyboardEvent<HTMLInputElement>,
-        ) => {
-          onSaveEdit(
-            todo.id,
-            todo.content,
-            todo.isDone,
-            new Date(event.currentTarget.value),
-          );
-        };
-
-        return (
-          <li
-            className="flex items-start gap-4 border border-gray-300 p-3 rounded-lg mb-1 bg-gray-100 w-120"
-            key={todo.id}
-          >
-            <div className="flex-1 flex-col flex gap-1">
-              <div className="flex items-start gap-2">
-                {/* checkbox の block */}
-                <input
-                  type="checkbox"
-                  checked={todo.isDone}
-                  onChange={handleToggleIsDone}
-                  className="form-checkbox h-5 w-5 text-blue-500 cursor-pointer shrink-0 mt-1"
-                />
-                {/* todo.content の block */}
-                {editingId === todo.id && (
-                  <input
-                    autoFocus
-                    defaultValue={todo.content}
-                    className="border border-gray-300 px-2 py-1 rounded-sm flex-1"
-                    onBlur={handleSaveContent}
-                    onKeyDown={(event) => {
-                      if (
-                        event.key === "Enter" &&
-                        !event.nativeEvent.isComposing
-                      ) {
-                        handleSaveContent(event);
-                      }
-                    }}
-                  />
-                )}
-                {editingId !== todo.id && (
-                  <p
-                    onClick={() => {
-                      onStartEdit(todo.id);
-                    }}
-                    className="cursor-pointer break-all flex-1 text-lg"
-                  >
-                    {todo.content}
-                  </p>
-                )}
-              </div>
-              <div className="pl-6.5 flex-1">
-                {editingDueTimeId === todo.id && (
-                  <input
-                    autoFocus
-                    defaultValue={formatDateForInput(todo.dueTime)}
-                    type="datetime-local"
-                    className="border border-gray-300 px-2 py-1 rounded-sm"
-                    onBlur={handleSaveDueTime}
-                    onKeyDown={(event) => {
-                      if (
-                        event.key === "Enter" &&
-                        !event.nativeEvent.isComposing
-                      ) {
-                        handleSaveDueTime(event);
-                      }
-                    }}
-                  ></input>
-                )}
-                {editingDueTimeId !== todo.id && todo.dueTime && (
-                  <time
-                    onClick={() => {
-                      onStartEditDueTime(todo.id);
-                    }}
-                    className="cursor-pointer text text-gray-500 inline-flex items-center gap-1"
-                  >
-                    <div className="flex items-center gap-1">
-                      <Clock size={16} />
-                      {new Date(todo.dueTime).toLocaleString(
-                        undefined,
-                        dateOptions,
-                      )}
-                    </div>
-                  </time>
-                )}
-                {editingDueTimeId !== todo.id && !todo.dueTime && (
-                  <ClockPlus
-                    onClick={() => {
-                      onStartEditDueTime(todo.id);
-                    }}
-                    size={16}
-                    className="cursor-pointer text-gray-400"
-                  />
-                )}
-              </div>
-            </div>
-            {/* 削除ボタン の block */}
-            <button
-              onClick={() => onDelete(todo.id, todo.content)}
-              className="border border-gray-300 px-2 py-1.5 rounded-sm active:scale-95 shrink-0 cursor-pointer"
-            >
-              削除
-            </button>
-          </li>
-        );
-      })}
+    <ul>
+      {todos.map((todo) => (
+        <TaskItem
+          key={todo.id}
+          todo={todo}
+          onDelete={onDelete}
+          editingId={editingId}
+          editingDueTimeId={editingDueTimeId}
+          onStartEditContent={onStartEdit}
+          onSaveEdit={onSaveEdit}
+          onStartEditDueTime={onStartEditDueTime}
+        />
+      ))}
     </ul>
   );
 }
