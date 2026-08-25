@@ -43,7 +43,7 @@ export async function addTodo(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ taskContent: newTask, dueTime: taskDueTime }),
+      body: JSON.stringify({ content: newTask, dueTime: taskDueTime }),
     });
 
     return {
@@ -114,7 +114,7 @@ export async function editTodo(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        taskContent: newContent,
+        content: newContent,
         isDone: isDone,
         dueTime: dueTime,
       }),

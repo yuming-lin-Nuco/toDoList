@@ -3,6 +3,7 @@ import cors from "cors"; // CORS（Cross-Origin Resource Sharing）を有効に�
 import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import "dotenv/config";
+import { createTodoSchema, updateTodoSchema } from "./todo.schema.js";
 
 const app = express();
 app.use(express.json(), cors());
@@ -98,7 +99,7 @@ async function delCompletedTodosFromDB() {
 
 async function updateTodoInDB(
   todoID: number,
-  newTaskContent: string,
+  content: string,
   isDone: boolean,
   dueTime: Date | null,
 ) {
@@ -108,7 +109,7 @@ async function updateTodoInDB(
         id: todoID,
       },
       data: {
-        content: newTaskContent,
+        content: content,
         isDone: isDone,
         dueTime: dueTime,
       },
@@ -136,15 +137,12 @@ app.get("/api/todos", async (req, res) => {
 
 // POST API：タスクを追加し、データベースに保存する
 app.post("/api/todos", async (req, res) => {
-  const { taskContent, dueTime } = req.body;
-  if (
-    !taskContent ||
-    typeof taskContent !== "string" ||
-    taskContent.trim() === ""
-  ) {
-    return res.status(400).json({ error: "Invalid taskContent content" });
+  const result = createTodoSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: "Invalid request body" });
   }
-  await addTodoToDB(taskContent, dueTime);
+  const { content, dueTime } = req.body;
+  await addTodoToDB(content, dueTime);
   const currentTodoList = await getTodoListFromDB();
   res.status(201).json(currentTodoList);
 });
@@ -173,16 +171,15 @@ app.patch("/api/todos/:id", async (req, res) => {
   if (Number.isNaN(todoId) === true) {
     return res.status(400).json({ error: "Invalid ID" });
   }
-  const { taskContent, isDone, dueTime } = req.body;
 
-  if (
-    !taskContent ||
-    typeof taskContent !== "string" ||
-    taskContent.trim() === ""
-  ) {
-    return res.status(400).json({ error: "Invalid taskContent content" });
+  const result = updateTodoSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: "Invalid request body" });
   }
-  await updateTodoInDB(todoId, taskContent, isDone, dueTime);
+
+  const { content, isDone, dueTime } = req.body;
+
+  await updateTodoInDB(todoId, content, isDone, dueTime);
   const currentTodoList = await getTodoListFromDB();
   res.status(200).json(currentTodoList);
 });
