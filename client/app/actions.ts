@@ -36,10 +36,7 @@ export async function addTodo(
     });
 
     if (!response.ok) {
-      return {
-        todos: prevTodos,
-        error: "Failed to add todo to the server.",
-      };
+      throw new Error("Server responded with an error");
     }
     const updatedTaskList: Todo[] = await response.json();
     return {
@@ -49,7 +46,7 @@ export async function addTodo(
   } catch {
     return {
       todos: prevTodos,
-      error: "An error occurred while communicating with the server.",
+      error: "Failed to add todo to the server.",
     };
   }
 }
@@ -63,10 +60,7 @@ export async function deleteTodo(
       method: "DELETE",
     });
     if (!response.ok) {
-      return {
-        todos: prevTodos,
-        error: "Failed to delete todo on the server.",
-      };
+      throw new Error("Server responded with an error");
     }
     const updatedTaskList: Todo[] = await response.json();
     return {
@@ -76,7 +70,7 @@ export async function deleteTodo(
   } catch {
     return {
       todos: prevTodos,
-      error: "An error occurred while communicating with the server.",
+      error: "Failed to delete todo on the server.",
     };
   }
 }
@@ -92,10 +86,7 @@ export async function deleteCompletedTodos(
       },
     );
     if (!response.ok) {
-      return {
-        todos: prevTodos,
-        error: "Failed to delete todo on the server.",
-      };
+      throw new Error("Server responded with an error");
     }
     const updatedTaskList: Todo[] = await response.json();
     return {
@@ -105,7 +96,7 @@ export async function deleteCompletedTodos(
   } catch {
     return {
       todos: prevTodos,
-      error: "An error occurred while communicating with the server.",
+      error: "Failed to delete the completed todos on the server.",
     };
   }
 }
@@ -130,10 +121,7 @@ export async function editTodo(
       }),
     });
     if (!response.ok) {
-      return {
-        todos: prevTodos,
-        error: "Failed to edit todo on the server.",
-      };
+      throw new Error("Server responded with an error");
     }
     const updatedTaskList: Todo[] = await response.json();
     return {
@@ -143,7 +131,7 @@ export async function editTodo(
   } catch {
     return {
       todos: prevTodos,
-      error: "An error occurred while communicating with the server.",
+      error: "Failed to edit todo on the server.",
     };
   }
 }

@@ -24,7 +24,7 @@ function TodoInput({
       <input
         type="datetime-local"
         name="dueTime"
-        className="border border-gray-300 px-4 py-2 rounded-sm text-lg cursor-pointer"
+        className="border border-gray-300 px-4 py-1.5 rounded-sm text-lg cursor-pointer"
       />
       <button
         className="border border-gray-300 px-3 py-1 rounded-sm active:scale-95 text-lg cursor-pointer"
