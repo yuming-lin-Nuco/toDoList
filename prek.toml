@@ -55,4 +55,12 @@ hooks = [
         files = "^client/",
         pass_filenames = false,
     },
+        {
+        id = "client-typecheck",
+        name = "Client Type Check",
+        language = "system",
+        entry = "npm --prefix client run test:types",
+        files = "^client/",
+        pass_filenames = false,
+    },
 ]

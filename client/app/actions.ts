@@ -2,7 +2,7 @@
 
 // ⚠️ この型は server/todo.schema.ts の todoSchema と同期させること
 // server 側で todoSchema を変更したら、ここも手動で合わせて更新する
-interface Todo {
+export interface Todo {
   id: number;
   content: string;
   isDone: boolean;
@@ -15,7 +15,7 @@ interface TodoState {
 
 async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}${path}`,
+    `${process.env.NEXT_PUBLIC_API_URL}ˇ${path}`,
     options,
   );
   if (!response.ok) {
