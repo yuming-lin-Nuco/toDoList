@@ -3,6 +3,7 @@
 import { useEffect, useOptimistic, useState, startTransition } from "react";
 import { addTodo, deleteCompletedTodos, deleteTodo, editTodo } from "./actions";
 import { Clock, ClockPlus, ChevronDown } from "lucide-react";
+import type { Todo } from "./actions";
 
 // Date の Input の defaultValue は「年-月-日T時:分」というフォーマットが必要です
 const formatDateForInput = (date: Date | null): string => {
@@ -58,13 +59,6 @@ function TodoInput({
       </button>
     </form>
   );
-}
-
-interface Todo {
-  id: number;
-  content: string;
-  isDone: boolean;
-  dueTime: Date | null;
 }
 
 function TaskItem({
