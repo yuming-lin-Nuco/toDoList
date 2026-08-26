@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Clock, ClockPlus, ChevronDown } from "lucide-react";
-import { useTodos } from "./useTodos.js";
+import { useTodos } from "./useTodos";
 import type { Todo } from "./actions";
 
 // Date の Input の defaultValue は「年-月-日T時:分」というフォーマットが必要です
